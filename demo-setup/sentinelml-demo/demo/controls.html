@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Simulator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: #111b2d;
+      --panel-alt: #172338;
+      --border: #263b55;
+      --text: #eef4fc;
+      --muted: #9aabc2;
+      --blue: #70baff;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #fca5a5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 75% -15%, #19385a, transparent 42%), var(--bg);
+      color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #82c5ff; outline-offset: 3px; }
+    .header { background: #0e1828; border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1440px; margin: auto; padding: 18px clamp(20px, 4vw, 48px);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    .brand svg { color: #70baff; }
+    .product { color: var(--muted); font-size: 12px; border-left: 1px solid #354760; margin-left: 12px; padding-left: 20px; font-weight: 400; }
+    .header-tag { color: #b7c8da; font-size: 12px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; }
+    main { max-width: 1440px; margin: auto; padding: 36px clamp(20px, 4vw, 48px) 64px; }
+    .page-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 26px; }
+    .eyebrow { color: #82bfff; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.035em; margin: 8px 0 5px; line-height: 1.2; }
+    .lead, .muted { color: var(--muted); }
+    .lead { max-width: 720px; font-size: 14px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border: 1px solid #40516a;
+      border-radius: 999px; color: #c1ccda; font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+    .pill.good { color: var(--green); border-color: #256b4d; background: #143427; }
+    .pill.warn { color: var(--amber); border-color: #7d5b22; background: #382d1a; }
+    .pill.bad { color: var(--red); border-color: #83434a; background: #3a2029; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(300px, .87fr); align-items: start; gap: 18px; }
+    .stack { display: grid; gap: 18px; min-width: 0; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+      box-shadow: 0 8px 24px #02091624; min-width: 0; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .card-head h2 { font-size: 16px; letter-spacing: -.01em; }
+    .card-head p, .card-copy { color: var(--muted); font-size: 13px; margin-top: 5px; line-height: 1.6; }
+    .icon-box { width: 36px; height: 36px; display: grid; place-items: center; flex: 0 0 auto; color: #a4d5ff;
+      background: #1b3859; border: 1px solid #345a82; border-radius: 10px; }
+    .icon-box svg { width: 18px; height: 18px; }
+    label { display: block; color: #d3e1f1; font-weight: 600; font-size: 12px; margin-bottom: 7px; }
+    .input-row { display: flex; gap: 9px; }
+    input { min-width: 0; width: 100%; color: var(--text); background: #0d1728; border: 1px solid #354760;
+      border-radius: 9px; padding: 10px 12px; }
+    input::placeholder { color: #7b8ea8; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px;
+      padding: 9px 14px; border: 1px solid #354c68; border-radius: 9px; background: #1b2b42;
+      color: #e5effb; font-size: 13px; font-weight: 650; white-space: nowrap; }
+    .btn:hover:not(:disabled) { background: #253b57; border-color: #5b7ea5; }
+    .btn.primary { background: #2574dc; border-color: #3687ef; color: white; }
+    .btn.primary:hover:not(:disabled) { background: #3687ef; }
+    .btn.danger { color: #ffd2d2; border-color: #73404b; background: #39232e; }
+    .btn.danger:hover:not(:disabled) { background: #502b38; }
+    .hint { margin-top: 9px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .feedback { margin-top: 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid #36526d;
+      background: #172a3e; color: #c7e4ff; overflow-wrap: anywhere; }
+    .feedback.error { color: #fecaca; border-color: #83434a; background: #3a2029; }
+    .feedback[hidden] { display: none; }
+    .control-group + .control-group { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 20px; }
+    .control-title { font-size: 13px; font-weight: 700; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--border);
+      border-radius: 10px; background: rgba(0, 0, 0, 0.18); }
+    .mode-switch button { min-height: 36px; border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+      font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .mode-switch button[aria-pressed="true"] { background: #2574dc; color: white; }
+    .mode-switch button:disabled { cursor: not-allowed; opacity: 0.55; }
+    [data-panel] { margin-top: 20px; }
+    [data-panel="staged"] + [data-panel="manual"] { border-top: 0; margin-top: 20px; padding-top: 0; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .status-tile { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
+    .status-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+    .status-value { display: block; margin-top: 6px; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+    .status-value.good { color: var(--green); }
+    .status-value.warn { color: var(--amber); }
+    .status-value.bad { color: var(--red); }
+    .details { margin: 16px 0 0; display: grid; gap: 10px; }
+    .details > div { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
+    .details dt { color: var(--muted); }
+    .details dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+    .status-foot { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 13px; font-size: 12px; color: var(--muted); }
+    .error-box { margin-top: 14px; padding: 11px 12px; border: 1px solid #83434a; border-radius: 9px;
+      background: #3a2029; color: #fecaca; font-size: 12px; overflow-wrap: anywhere; }
+    .error-box[hidden] { display: none; }
+    .steps { display: flex; gap: 10px; align-items: flex-start; margin-top: 15px; color: #c5d3e3; font-size: 13px; }
+    .step-number { display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%;
+      background: #213c5c; color: #abd7ff; font-size: 11px; font-weight: 700; }
+    @media (max-width: 760px) {
+      .header-inner { padding: 15px 20px; }
+      .product { display: none; }
+      main { padding: 26px 16px 40px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .layout { display: flex; flex-direction: column; }
+      .layout > .stack:first-child { display: contents; }
+      .layout > .stack:first-child > section:nth-child(1) { order: 0; }
+      .layout > .stack:last-child { order: 1; width: 100%; }
+      .layout > .stack:first-child > section:nth-child(2) { order: 2; }
+      .layout > .stack:first-child > section:nth-child(3) { order: 3; }
+      .card { padding: 18px; }
+    }
+    @media (max-width: 420px) {
+      .header-tag { font-size: 11px; }
+      .input-row { flex-direction: column; }
+      .input-row .btn { width: 100%; }
+      .buttons .btn { flex: 1 1 auto; }
+      .status-value { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h15m-4-4 4 4-4 4M21 17H6m4-4-4 4 4 4"/></svg>
+        Traffic Simulator <span class="product">Demo traffic</span>
+      </div>
+      <span class="header-tag">Independent demo service</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Demo workspace</p>
+        <h1>Traffic controls</h1>
+        <p class="lead">Generate sample predictions and simulate drift for your SentinelML project.</p>
+      </div>
+      <span class="pill" id="connection"><span class="dot"></span><span id="connection-label">Not connected</span></span>
+    </div>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card" aria-labelledby="access-heading">
+          <div class="card-head">
+            <div><h2 id="access-heading">Control access</h2><p>Enter the demo control token to use this page.</p></div>
+            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+          </div>
+          <label for="token">Control token</label>
+          <div class="input-row">
+            <input id="token" type="password" autocomplete="off" placeholder="Enter your demo control token">
+            <button class="btn" type="button" id="refresh">Connect &amp; refresh</button>
+          </div>
+          <p class="hint">This page does not store the token. Use this demo only on a trusted network.</p>
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <section class="card" aria-labelledby="traffic-heading">
+          <div class="card-head">
+            <div><h2 id="traffic-heading">Simulation controls</h2><p>Control the prediction stream and switch the input data profile.</p></div>
+            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+          </div>
+          <div class="mode-switch" role="group" aria-label="Simulation mode">
+            <button type="button" data-mode="staged" aria-pressed="true">Staged demo</button>
+            <button type="button" data-mode="manual" aria-pressed="false">Manual traffic</button>
+          </div>
+          <p class="hint" id="mode-hint">Stop the running simulation before switching mode.</p>
+          <div class="control-group" data-panel="staged">
+            <h3 class="control-title">Staged monitoring demo</h3>
+            <p class="card-copy">Send a verified warning batch, then critical batches that request retraining. Traffic stops automatically with enough recorded labels for you to upload manually.</p>
+            <div class="buttons">
+              <button class="btn primary" data-toggle="scenario" type="button">Start staged demo</button>
+            </div>
+            <p class="hint">Checks the real baseline before sending. Reuses saved batches when compatible. Stop other producers first; this run creates real alerts and may send configured Slack notifications.</p>
+          </div>
+          <div class="control-group" data-panel="manual" hidden>
+            <h3 class="control-title">Traffic</h3>
+            <p class="card-copy">Fits the model currently deployed from MLflow: healthy batches with an occasional warning batch. It refits on every start and whenever the served model changes.</p>
+            <div class="buttons">
+              <button class="btn primary" data-toggle="traffic" type="button">Start manual traffic</button>
+            </div>
+          </div>
+          <div class="control-group" data-panel="manual" hidden>
+            <h3 class="control-title">Data profile</h3>
+            <p class="card-copy">Switch to drifted sample data, or return to traffic fitted to the deployed model.</p>
+            <div class="buttons">
+              <button class="btn danger" data-toggle="drift" type="button">Inject drift</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="labels-heading">
+          <div class="card-head">
+            <div><h2 id="labels-heading">Ground-truth labels</h2><p>Labels are recorded after successful predictions and are never uploaded automatically.</p></div>
+            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 17v3h14v-3"/></svg></span>
+          </div>
+          <div class="buttons">
+            <button class="btn" type="button" id="download-labels">Download labels CSV</button>
+            <button class="btn danger" type="button" id="clear-labels">Clear labels</button>
+          </div>
+          <div class="steps"><span class="step-number">1</span><span>Download the recorded labels for this project.</span></div>
+          <div class="steps"><span class="step-number">2</span><span>Upload the CSV in your project's <strong>Labels</strong> section when ready.</span></div>
+          <p class="hint">Events can still be buffered. Retry labels reported as unknown after the events arrive.</p>
+          <p class="hint"><strong>Clear labels</strong> deletes every label recorded so far (upload them first if you still need them); labels are recorded again from the next prediction.</p>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card" aria-labelledby="status-heading">
+          <div class="card-head">
+            <div><h2 id="status-heading">Live status</h2><p>Current state of this demo traffic generator.</p></div>
+            <span class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7"/></svg></span>
+          </div>
+          <div class="status-grid">
+            <div class="status-tile"><span class="status-label">Traffic</span><strong class="status-value" id="running">—</strong></div>
+            <div class="status-tile"><span class="status-label">Data profile</span><strong class="status-value" id="profile">—</strong></div>
+            <div class="status-tile"><span class="status-label">Successful requests</span><strong class="status-value" id="sent">—</strong></div>
+            <div class="status-tile"><span class="status-label">Request errors</span><strong class="status-value" id="errors">—</strong></div>
+          </div>
+          <dl class="details">
+            <div><dt>Configured rate</dt><dd id="rate">—</dd></div>
+            <div><dt>Last model version</dt><dd id="version">—</dd></div>
+            <div><dt>Traffic fitted to</dt><dd id="fit">—</dd></div>
+            <div><dt>Labels recorded</dt><dd id="labels-count">—</dd></div>
+            <div><dt>Labels file</dt><dd id="labels-file">—</dd></div>
+          </dl>
+          <div id="last-error" class="error-box" role="status" hidden></div>
+          <p class="status-foot" id="updated">Enter your token and connect to view status.</p>
+          <p class="hint">Counts are since this traffic service started or the labels were last cleared.</p>
+        </section>
+        <section class="card" aria-labelledby="scenario-heading">
+          <div class="card-head">
+            <div><h2 id="scenario-heading">Demo progression</h2><p>Warning → Critical → Retraining request → then traffic stops (labels and approval are manual)</p></div>
+          </div>
+          <dl class="details">
+            <div><dt>Stage</dt><dd id="scenario-phase">Not started</dd></div>
+            <div><dt>Scenario requests</dt><dd id="scenario-progress">—</dd></div>
+            <div><dt>Verified batches</dt><dd id="scenario-batches">—</dd></div>
+            <div><dt>Retraining request</dt><dd id="scenario-request">—</dd></div>
+            <div><dt>Saved replay data</dt><dd id="scenario-saved">—</dd></div>
+          </dl>
+          <p class="hint" id="scenario-message" role="status" aria-live="polite">Connect to view scenario status.</p>
+          <p class="hint">Labels and approval stay manual. A candidate is only offered for approval if it passes SentinelML's real holdout evaluation.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    const token = document.getElementById("token");
+    const refresh = document.getElementById("refresh");
+    const feedback = document.getElementById("feedback");
+    const connection = document.getElementById("connection");
+    const connectionLabel = document.getElementById("connection-label");
+    const updated = document.getElementById("updated");
+    const lastError = document.getElementById("last-error");
+    const toggles = Object.fromEntries([...document.querySelectorAll("button[data-toggle]")].map((button) => [button.dataset.toggle, button]));
+    const modeButtons = [...document.querySelectorAll("button[data-mode]")];
+    const downloadButton = document.getElementById("download-labels");
+    const clearLabelsButton = document.getElementById("clear-labels");
+    let mode = "staged";
+    let driftInjected = false;
+    let busy = false;
+    let connected = false;
+    let lastUpdated = null;
+    let scenarioActive = false;
+    let trafficRunning = false;
+
+    function toggleAction(name) {
+      if (name === "scenario") return scenarioActive ? "stop" : "start-scenario";
+      if (name === "traffic") return trafficRunning ? "stop" : "start";
+      return driftInjected ? "reset-drift" : "inject-drift";
+    }
+
+    function setMode(next) {
+      mode = next;
+      modeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
+      document.querySelectorAll("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== mode; });
+    }
+
+    function setControls() {
+      const disabled = busy || !token.value.trim();
+      const simulating = scenarioActive || trafficRunning;
+      refresh.disabled = disabled;
+      downloadButton.disabled = disabled;
+      clearLabelsButton.disabled = disabled || scenarioActive;
+      modeButtons.forEach((button) => { button.disabled = busy || (simulating && button.dataset.mode !== mode); });
+      document.getElementById("mode-hint").hidden = !simulating;
+      toggles.scenario.textContent = scenarioActive ? "Stop staged demo" : "Start staged demo";
+      toggles.scenario.className = `btn ${scenarioActive ? "danger" : "primary"}`;
+      toggles.traffic.textContent = trafficRunning ? "Stop manual traffic" : "Start manual traffic";
+      toggles.traffic.className = `btn ${trafficRunning ? "danger" : "primary"}`;
+      toggles.drift.textContent = driftInjected ? "Reset drift" : "Inject drift";
+      toggles.drift.className = `btn ${driftInjected ? "" : "danger"}`;
+      Object.values(toggles).forEach((button) => { button.disabled = disabled; });
+      token.disabled = busy;
+    }
+
+    function setConnection(label, tone = "") {
+      connection.className = `pill ${tone}`;
+      connectionLabel.textContent = label;
+    }
+
+    function showFeedback(message, error = false) {
+      feedback.hidden = !message;
+      feedback.className = `feedback${error ? " error" : ""}`;
+      feedback.textContent = message;
+    }
+
+    function clearStatus() {
+      ["running", "profile", "sent", "errors", "rate", "version", "labels-count", "labels-file"].forEach((id) => {
+        const element = document.getElementById(id);
+        element.textContent = "—";
+        if (element.classList.contains("status-value")) element.className = "status-value";
+      });
+      lastError.hidden = true;
+      lastError.textContent = "";
+      lastUpdated = null;
+      scenarioActive = false;
+      trafficRunning = false;
+      driftInjected = false;
+      ["scenario-phase", "scenario-progress", "scenario-batches", "scenario-request", "scenario-saved"].forEach((id) => {
+        document.getElementById(id).textContent = "—";
+      });
+      document.getElementById("scenario-message").textContent = "Connect to view scenario status.";
+      updated.textContent = "Enter your token and connect to view status.";
+    }
+
+    function renderStatus(status) {
+      if (!status || typeof status !== "object" || typeof status.running !== "boolean" ||
+          typeof status.drift_injected !== "boolean" ||
+          !["sent", "errors", "labels_recorded", "requests_per_second"].every((key) => typeof status[key] === "number") ||
+          typeof status.labels_file !== "string" ||
+          !(status.model_version === null || typeof status.model_version === "number") ||
+          !(status.last_error === null || typeof status.last_error === "string")) {
+        throw new Error("The demo service returned an unexpected status response.");
+      }
+      const setValue = (id, value, tone = "") => {
+        const element = document.getElementById(id);
+        element.textContent = value;
+        if (element.classList.contains("status-value")) element.className = `status-value ${tone}`;
+      };
+      setValue("running", status.running ? "Running" : "Stopped", status.running ? "good" : "");
+      setValue("profile", status.drift_injected ? "Drift injected" : "Normal", status.drift_injected ? "warn" : "good");
+      setValue("sent", status.sent.toLocaleString());
+      setValue("errors", status.errors.toLocaleString(), status.errors > 0 ? "bad" : "");
+      setValue("rate", `${status.requests_per_second.toLocaleString()} requests / sec`);
+      setValue("version", status.model_version === null ? "No successful prediction yet" : `v${status.model_version}`);
+      const fit = status.traffic_profile;
+      setValue("fit", !fit ? "—" : fit.state === "ready"
+        ? `v${fit.model_version} · healthy from ${fit.healthy_source} · ` +
+          (fit.warning_source ? `${Math.round(fit.warning_probability * 100)}% warning batches (${fit.healthy_batches} healthy, ${fit.warning_batches} warning so far)` : "no warning mix found")
+        : fit.message);
+      setValue("labels-count", status.labels_recorded.toLocaleString());
+      setValue("labels-file", status.labels_file);
+      const scenario = status.scenario;
+      if (scenario && (typeof scenario.active !== "boolean" || typeof scenario.phase !== "string" ||
+          typeof scenario.message !== "string" || !Array.isArray(scenario.batches) ||
+          typeof scenario.sent !== "number" || typeof scenario.total !== "number")) {
+        throw new Error("The demo service returned an unexpected scenario response.");
+      }
+      scenarioActive = !!scenario?.active;
+      trafficRunning = status.running && !scenarioActive;
+      driftInjected = status.drift_injected && !scenarioActive;
+      if (scenarioActive) setMode("staged");
+      else if (trafficRunning) setMode("manual");
+      setValue("scenario-phase", scenario ? scenario.phase.replaceAll("_", " ") : "Not started");
+      setValue("scenario-progress", scenario ? `${scenario.sent.toLocaleString()} / ${scenario.total.toLocaleString()}` : "—");
+      setValue("scenario-batches", scenario?.batches.length
+        ? scenario.batches.map((batch) => `#${batch.batch_number} ${batch.status}`).join(", ") : "—");
+      setValue("scenario-request", scenario?.request_id ? `#${scenario.request_id}` : "—");
+      setValue("scenario-saved", status.saved_scenario ? "Available · rechecked before replay" : "Not saved yet");
+      document.getElementById("scenario-message").textContent = scenario?.message ||
+        "Start the staged demo to calibrate and verify warning and critical traffic.";
+      lastError.hidden = !status.last_error;
+      lastError.textContent = status.last_error ? `Last error: ${status.last_error}` : "";
+      lastUpdated = new Date();
+      updated.textContent = `Updated ${lastUpdated.toLocaleTimeString()} · Refreshes every 5 seconds while this page is visible.`;
+      connected = true;
+      setConnection("Connected", "good");
+    }
+
+    async function readError(response) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const body = await response.json();
+        if (typeof body.detail === "string") return `Error ${response.status}: ${body.detail}`;
+      }
+      return `Request failed (HTTP ${response.status}).`;
+    }
+
+    async function request(action, automatic = false) {
+      if (busy || !token.value.trim()) return;
+      busy = true;
+      setControls();
+      if (!automatic) showFeedback("");
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      let authenticationFailed = false;
+      try {
+        const isDownload = action === "labels";
+        const response = await fetch(action === "status" ? "/status" : `/${action}`, {
+          method: action === "status" || isDownload ? "GET" : "POST",
+          headers: { "X-Demo-Token": token.value },
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          authenticationFailed = response.status === 401;
+          throw new Error(await readError(response));
+        }
+        if (isDownload) {
+          if (!(response.headers.get("content-type") || "").toLowerCase().startsWith("text/csv")) {
+            throw new Error("The demo service did not return a CSV file.");
+          }
+          const url = URL.createObjectURL(await response.blob());
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "demo-labels.csv";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showFeedback("Labels downloaded. Upload the CSV in your project's Labels section when ready.");
+        } else {
+          renderStatus(await response.json());
+          if (!automatic && action !== "status") {
+            const messages = { start: "Traffic started.", stop: "Stop requested. Events already sent remain available.", "inject-drift": "Drifted data selected.", "reset-drift": "Traffic fitted to the deployed model selected.", "start-scenario": "Staged demo started. Follow Demo progression; labels and approval remain manual.", "clear-labels": "All recorded labels were cleared. New labels are recorded from the next prediction." };
+            showFeedback(messages[action]);
+          }
+        }
+      } catch (error) {
+        const message = error instanceof Error && error.name === "AbortError" ? "Request timed out. Check that the demo service is reachable." :
+          error instanceof Error ? error.message : "The request failed.";
+        if (action !== "labels" || authenticationFailed) {
+          connected = false;
+          setConnection(lastUpdated ? "Status unavailable" : "Not connected", "bad");
+          updated.textContent = lastUpdated ? `Last updated ${lastUpdated.toLocaleTimeString()} · Status may be out of date.` : "Status unavailable. Check your token and connection.";
+        }
+        showFeedback(message, true);
+      } finally {
+        clearTimeout(timeout);
+        busy = false;
+        setControls();
+      }
+    }
+
+    token.addEventListener("input", () => {
+      connected = false;
+      setConnection("Not connected");
+      clearStatus();
+      showFeedback("");
+      setControls();
+    });
+    token.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") { event.preventDefault(); request("status"); }
+    });
+    refresh.addEventListener("click", () => request("status"));
+    Object.entries(toggles).forEach(([name, button]) => button.addEventListener("click", () => request(toggleAction(name))));
+    modeButtons.forEach((button) => button.addEventListener("click", () => { setMode(button.dataset.mode); setControls(); }));
+    clearLabelsButton.addEventListener("click", () => {
+      if (confirm("Delete every label recorded so far? Download and upload them first if you still need them.")) request("clear-labels");
+    });
+    downloadButton.addEventListener("click", () => request("labels"));
+    setInterval(() => { if (connected && !document.hidden) request("status", true); }, 5000);
+    setControls();
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SentinelML Dashboard</title>
+    <meta name="theme-color" content="#0e1828" />
+    <style>
+      html { background: #0b1120; color-scheme: dark; }
+      .boot-shell { min-height: 100vh; color: #e2e8f0; font: 14px/1.45 system-ui, sans-serif;
+        background: radial-gradient(ellipse at 75% -15%, #19385a, transparent 42%), #0b1120; }
+      body { margin: 0; }
+      .boot-header { box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 72px;
+        padding: 14px clamp(20px, 3vw, 48px); border-bottom: 1px solid #263b55; background: #0e1828; font-size: 17px; font-weight: 700; }
+      .boot-tagline { border-left: 1px solid #2a3858; padding-left: 20px; margin-left: 10px; color: #8493ad; font-size: 12px; font-weight: 400; }
+      .boot-content { padding: 40px clamp(20px, 2.5vw, 36px); max-width: 1200px; margin: auto; }
+      .boot-content p { color: #9aabc2; }
+      @media (max-width: 800px) { .boot-header { padding: 14px 16px; } .boot-tagline { display: none; } }
+    </style>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b1220'/><path d='M16 5l9 4v7c0 5.2-3.7 9.2-9 11-5.3-1.8-9-5.8-9-11V9z' fill='none' stroke='%2338bdf8' stroke-width='2'/></svg>" />
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot-shell" role="status" aria-label="Loading workspace">
+        <header class="boot-header">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 3l11 5v8c0 6.2-4.5 11-11 13-6.5-2-11-6.8-11-13V8z" fill="none" stroke="#38bdf8" stroke-width="2.2" />
+            <path d="M10 16l4 4 8-8" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>SentinelML</span>
+          <span class="boot-tagline">Monitor. Detect. Adapt.</span>
+        </header>
+        <div class="boot-content"><h2>Loading SentinelML...</h2><p>Connecting to your workspace securely.</p></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

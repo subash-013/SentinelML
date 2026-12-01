@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+config.env
+.env
+.env.*
+!.env.example
+
+# Generated runtime data (datasets, models, databases, MLflow) and logs
+data/
+logs/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
