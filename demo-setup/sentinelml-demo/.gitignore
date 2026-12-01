@@ -1,0 +1,5 @@
+demo.env
+data/
+demo-files/
+__pycache__/
+.pytest_cache/

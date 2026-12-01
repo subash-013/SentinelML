@@ -1,0 +1,19 @@
+name: sentinelml-mlflow
+services:
+  mlflow:
+    build: .
+    env_file: mlflow.env
+    environment:
+      MLFLOW_LOG_DIR: /app/logs
+    ports:
+      - "${MLFLOW_BIND_HOST:-127.0.0.1}:${MLFLOW_HOST_PORT:-9903}:9903"
+    volumes:
+      - mlflow-data:/data
+      - ${MLFLOW_LOG_DIR:-./logs}:/app/logs
+    logging:
+      driver: json-file
+      options:
+        max-size: "${MLFLOW_LOG_MAX_SIZE:-10m}"
+        max-file: "${MLFLOW_LOG_MAX_FILES:-6}"
+volumes:
+  mlflow-data:

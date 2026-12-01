@@ -1,0 +1,39 @@
+name: sentinelml-demo
+
+x-demo: &demo
+  build: .
+  image: ${DEMO_IMAGE:-sentinelml-demo:latest}
+  env_file: demo.env
+  environment:
+    DEMO_DATA_DIR: /app/data
+    DEMO_OUTPUT_DIR: /app/demo-files
+    DEMO_LOG_DIR: /app/logs
+  volumes:
+    - demo-data:/app/data
+    - ./demo-files:/app/demo-files
+    - ${DEMO_LOG_DIR:-./logs}:/app/logs
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  logging:
+    driver: json-file
+    options:
+      max-size: "${DEMO_LOG_MAX_SIZE:-10m}"
+      max-file: "${DEMO_LOG_MAX_FILES:-6}"
+
+services:
+  setup:
+    <<: *demo
+    command: ["python", "-m", "demo", "setup"]
+  model-service:
+    <<: *demo
+    command: ["python", "-m", "demo", "model-service"]
+    ports:
+      - "${DEMO_BIND_HOST:-127.0.0.1}:${DEMO_MODEL_HOST_PORT:-9904}:9904"
+  traffic:
+    <<: *demo
+    command: ["python", "-m", "demo", "traffic"]
+    ports:
+      - "${DEMO_BIND_HOST:-127.0.0.1}:${DEMO_TRAFFIC_HOST_PORT:-9906}:9906"
+
+volumes:
+  demo-data:
