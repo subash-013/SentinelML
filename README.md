@@ -28,11 +28,11 @@ For projects with retraining enabled, critical data drift or a critical performa
 
 **Built with:** Python, FastAPI, pandas, SciPy, scikit-learn, SQLite, React, TypeScript, Vite, Plotly, nginx, Docker and MLflow.
 
-## Demo
+<!-- ## Demo
 
 [TO BE PROVIDED: demo video link]
 
-The demo uses a simulated Adult-income model and traffic generator (see [Demo Setup](#demo-setup)). It sends a warning batch and then a critical batch until SentinelML requests retraining. After the recorded labels are uploaded, SentinelML trains and evaluates a candidate, the candidate is approved for promotion in the dashboard, and the model service loads the new MLflow version and continues serving traffic.
+The demo uses a simulated Adult-income model and traffic generator (see [Demo Setup](#demo-setup)). It sends a warning batch and then a critical batch until SentinelML requests retraining. After the recorded labels are uploaded, SentinelML trains and evaluates a candidate, the candidate is approved for promotion in the dashboard, and the model service loads the new MLflow version and continues serving traffic. -->
 
 ## System Architecture
 
