@@ -69,7 +69,7 @@ Running without Docker disables the sandbox, so retraining is unavailable. The [
 1. Clone the repository and enter it:
 
    ```bash
-   git clone <REPOSITORY_URL>
+   git clone https://github.com/subash-013/SentinelML.git
    cd sentinelML
    ```
 
